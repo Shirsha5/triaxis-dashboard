@@ -98,49 +98,7 @@ function App() {
   };
 
   // Show project details if a department is selected
-  if (selectedDepartment) {
-    return (
-      <div className="App">
-        <div className="container">
-          <button className="back-btn" onClick={handleBack}>
-            ← Back to Dashboard
-          </button>
-          
-          <div className="department-header">
-            <h1>{selectedDepartment.name}</h1>
-            <p className="project-count">{selectedDepartment.projects.length} Projects</p>
-          </div>
-
-          <div className="projects-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Project Name</th>
-                  <th>Owner</th>
-                  <th>Start Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selectedDepartment.projects.map((project, index) => (
-                  <tr key={index}>
-                    <td>{project.name}</td>
-                    <td>{project.owner}</td>
-                    <td>{project.startDate}</td>
-                    <td>
-                      <span className={`status ${project.status.toLowerCase().replace(' ', '-')}`}>
-                        {project.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Removed the separate selectedDepartment page. All project details now show in the modal popup.
 
   // Main dashboard view - EXACTLY like TRIAXIS
   return (
@@ -285,22 +243,87 @@ function App() {
                   </div>
                 </div>
 
-                {/* Department dropdown - only shows when showDepartments is true */}
-                {showDepartments && (
-                  <div className="departments-dropdown">
-                    <h3>Select Department</h3>
-                    {departmentsData.map((department, index) => (
-                      <div 
-                        key={index}
-                        className="department-item"
-                        onClick={() => handleDepartmentClick(department)}
-                      >
-                        <span className="dept-name">{department.name}</span>
-                        <span className="dept-count">{department.projects.length} Projects</span>
+              {/* Departments Modal Popup */}
+            {showDepartments && (
+              <div
+                className="modal-backdrop"
+                onClick={() => {
+                  setShowDepartments(false);
+                  setSelectedDepartment(null);
+                }}
+              >
+                <div
+                  className="modal-content"
+                  onClick={e => e.stopPropagation()}
+                >
+                  {selectedDepartment === null ? (
+                    // Step 1: Department List
+                    <>
+                      <h3>Select Department</h3>
+                      <div className="modal-list">
+                        {departmentsData.map((dept, idx) => (
+                          <div
+                            key={idx}
+                            className="modal-item"
+                            onClick={() => setSelectedDepartment(dept)}
+                          >
+                            <span>{dept.name}</span>
+                            <span className="proj-count">
+                              {dept.projects.length} Projects
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+                    </>
+                  ) : (
+                    // Step 2: Project Table for selectedDepartment
+                    <>
+                      <button
+                        className="modal-close"
+                        onClick={() => setSelectedDepartment(null)}
+                      >
+                        ← Back
+                      </button>
+                      <h3>{selectedDepartment.name} Projects</h3>
+                      {selectedDepartment.projects.length === 0 ? (
+                        <p>No projects found.</p>
+                      ) : (
+                        <table className="projects-table">
+                          <thead>
+                            <tr>
+                              <th>Project Name</th>
+                              <th>Owner</th>
+                              <th>Start Date</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {selectedDepartment.projects.map((p, i) => (
+                              <tr key={i}>
+                                <td>{p.name}</td>
+                                <td>{p.owner}</td>
+                                <td>{p.startDate}</td>
+                                <td>{p.status}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </>
+                  )}
+                  <button
+                    className="modal-close"
+                    onClick={() => {
+                      setShowDepartments(false);
+                      setSelectedDepartment(null);
+                    }}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+
               </div>
 
               {/* Revenue Widget */}
